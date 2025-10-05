@@ -9,10 +9,13 @@ import org.kgromov.person.client.GetPersonResponse;
 
 public class PersonServiceClient extends WebServiceGatewaySupport {
     private static final Logger log = LoggerFactory.getLogger(PersonServiceClient.class);
-    // TODO: move to configuration properties
-    private static final String WEB_SERVICE_SERVER_URL = "http://localhost:8080/ws/persons";
-    private static final String NAMESPACE_URL = "http://example.com/personservice/";
 
+    private final WebServiceProperties serviceProperties;
+
+    public PersonServiceClient(WebServiceProperties serviceProperties) {
+        super();
+        this.serviceProperties = serviceProperties;
+    }
 
     public GetPersonResponse getPerson(int personId) {
         GetPersonRequest request = new GetPersonRequest();
@@ -21,9 +24,9 @@ public class PersonServiceClient extends WebServiceGatewaySupport {
         log.debug("Requesting location for {}", personId);
         return (GetPersonResponse) getWebServiceTemplate()
                 .marshalSendAndReceive(
-                        WEB_SERVICE_SERVER_URL,
+                        serviceProperties.serverUrl(),
                         request,
-                        new SoapActionCallback(NAMESPACE_URL + "GetCountryRequest")
+                        new SoapActionCallback(serviceProperties.namespaceUrl() + "GetCountryRequest")
                 );
     }
 }
